@@ -1,0 +1,25 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build-and-test:
+    # the WPF app needs Windows; Pos.Core and its tests would also run on Linux
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet build InventoryPos.sln -c Release
+      - run: dotnet test InventoryPos.sln -c Release --no-build
+      - name: Simulate a month of trading and report on it
+        shell: bash
+        run: |
+          pos() { dotnet run --project src/Pos.Cli -c Release --no-build -- "$@" --data out/store; }
+          pos simulate --days 30 --start 2025-07-01
+          pos report --from 2025-07-01 --to 2025-07-30
+          pos reorder

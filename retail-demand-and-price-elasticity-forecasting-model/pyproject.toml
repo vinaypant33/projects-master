@@ -1,0 +1,14 @@
+[project]
+name = "elastic"
+version = "0.1.0"
+description = "Retail demand forecasting and price elasticity estimation"
+requires-python = ">=3.9"
+dependencies = ["numpy", "pandas", "scikit-learn"]
+
+[project.optional-dependencies]
+plots = ["matplotlib"]
+dev = ["pytest>=7"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

@@ -1,0 +1,27 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.10", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - run: pip install numpy scikit-learn matplotlib pytest
+      - run: pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - run: python -m pytest -q
+      - name: Train, evaluate and extract features end to end
+        run: |
+          python -m imgfeat train --epochs 3
+          python -m imgfeat evaluate
+          python -m imgfeat features
+          python -m imgfeat transfer --per-class 5

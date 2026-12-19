@@ -1,0 +1,21 @@
+{
+  "name": "ops-dashboard-frontend",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "React dashboard for the Django operations API. NOT BUILT LOCALLY: no npm access where it was written; src/lib is tested with node --test.",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "dependencies": {
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-router-dom": "^6.26.2"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.3.1",
+    "vite": "^5.4.8"
+  }
+}

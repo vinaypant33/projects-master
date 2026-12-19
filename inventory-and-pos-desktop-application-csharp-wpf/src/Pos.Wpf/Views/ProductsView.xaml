@@ -1,0 +1,108 @@
+<UserControl x:Class="Pos.Wpf.Views.ProductsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid Margin="8">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="290" />
+        </Grid.ColumnDefinitions>
+
+        <DockPanel Margin="0,0,12,0">
+            <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,8">
+                <TextBlock Text="Search" VerticalAlignment="Center" Margin="0,0,8,0" />
+                <TextBox Width="220" Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}" />
+                <CheckBox Content="Reorder needed only" IsChecked="{Binding LowOnly}" Margin="16,0,0,0" VerticalAlignment="Center" />
+            </StackPanel>
+            <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,8,0,0">
+                <TextBlock Text="{Binding StockValue, StringFormat=Stock value at average cost: {0:N2}}" Margin="0,0,24,0" />
+                <TextBlock Text="{Binding LowCount, StringFormat={}{0} products at or below reorder level}" />
+            </StackPanel>
+            <DataGrid ItemsSource="{Binding Levels}" SelectedItem="{Binding Selected}">
+                <DataGrid.RowStyle>
+                    <Style TargetType="DataGridRow">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding NeedsReorder}" Value="True">
+                                <Setter Property="Foreground" Value="#FFB3261E" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </DataGrid.RowStyle>
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="SKU" Binding="{Binding Product.Sku}" Width="75" />
+                    <DataGridTextColumn Header="Product" Binding="{Binding Product.Name}" Width="*" />
+                    <DataGridTextColumn Header="Category" Binding="{Binding Product.Category}" Width="100" />
+                    <DataGridTextColumn Header="Barcode" Binding="{Binding Product.Barcode}" Width="110" />
+                    <DataGridTextColumn Header="Price" Binding="{Binding Product.Price, StringFormat=N2}" Width="70" />
+                    <DataGridTextColumn Header="GST" Binding="{Binding Product.TaxRate, StringFormat=P0}" Width="50" />
+                    <DataGridTextColumn Header="On hand" Binding="{Binding OnHand}" Width="65" />
+                    <DataGridTextColumn Header="Reorder at" Binding="{Binding Product.ReorderLevel}" Width="70" />
+                    <DataGridTextColumn Header="Avg cost" Binding="{Binding AverageCost, StringFormat=N2}" Width="70" />
+                    <DataGridTextColumn Header="Value" Binding="{Binding Value, StringFormat=N2}" Width="85" />
+                </DataGrid.Columns>
+            </DataGrid>
+        </DockPanel>
+
+        <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto">
+            <StackPanel>
+                <TextBlock Text="Product" Style="{StaticResource Heading}" />
+                <TextBlock Style="{StaticResource FieldLabel}" Text="SKU" />
+                <TextBox Text="{Binding Sku, UpdateSourceTrigger=PropertyChanged}" />
+                <TextBlock Style="{StaticResource FieldLabel}" Text="Name" />
+                <TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" />
+                <TextBlock Style="{StaticResource FieldLabel}" Text="Category" />
+                <TextBox Text="{Binding Category}" />
+                <TextBlock Style="{StaticResource FieldLabel}" Text="Barcode (EAN-13)" />
+                <TextBox Text="{Binding Barcode}" />
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition />
+                        <ColumnDefinition Width="8" />
+                        <ColumnDefinition />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource FieldLabel}" Text="Price (before GST)" />
+                        <TextBox Text="{Binding Price}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="2">
+                        <TextBlock Style="{StaticResource FieldLabel}" Text="GST rate" />
+                        <ComboBox ItemsSource="{Binding TaxRates}" Text="{Binding TaxRate}" IsEditable="True" />
+                    </StackPanel>
+                </Grid>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition />
+                        <ColumnDefinition Width="8" />
+                        <ColumnDefinition />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource FieldLabel}" Text="Reorder level" />
+                        <TextBox Text="{Binding ReorderLevel}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="2">
+                        <TextBlock Style="{StaticResource FieldLabel}" Text="Reorder quantity" />
+                        <TextBox Text="{Binding ReorderQuantity}" />
+                    </StackPanel>
+                </Grid>
+                <CheckBox Content="For sale" IsChecked="{Binding IsActive}" Margin="0,8,0,0" />
+                <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                    <Button Content="New" Command="{Binding NewCommand}" />
+                    <Button Content="Save" Command="{Binding SaveCommand}" />
+                </StackPanel>
+
+                <Separator Margin="0,16" />
+                <TextBlock Text="Stock" Style="{StaticResource Heading}" />
+                <TextBlock Style="{StaticResource FieldLabel}" Text="Quantity (received, counted or written off)" />
+                <TextBox Text="{Binding StockQuantity, UpdateSourceTrigger=PropertyChanged}" />
+                <TextBlock Style="{StaticResource FieldLabel}" Text="Unit cost (for receiving)" />
+                <TextBox Text="{Binding StockCost}" />
+                <TextBlock Style="{StaticResource FieldLabel}" Text="Reference / reason" />
+                <TextBox Text="{Binding StockNote}" />
+                <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                    <Button Content="Receive" Command="{Binding ReceiveCommand}" />
+                    <Button Content="Set count" Command="{Binding CountCommand}" />
+                    <Button Content="Write off" Command="{Binding WriteOffCommand}" />
+                </StackPanel>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

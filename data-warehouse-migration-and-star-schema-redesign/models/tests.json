@@ -1,0 +1,26 @@
+{
+  "dim_customer": {
+    "unique": ["customer_sk", "customer_code"],
+    "not_null": ["customer_sk", "customer_code", "customer_name"]
+  },
+  "dim_product": {
+    "unique": ["product_sk", "sku"],
+    "not_null": ["product_sk", "sku", "category"]
+  },
+  "dim_date": {
+    "unique": ["date_key", "full_date"],
+    "not_null": ["date_key", "year", "month"]
+  },
+  "fact_sales": {
+    "unique_combination": [["order_ref", "order_line"]],
+    "not_null": ["date_key", "customer_sk", "product_sk", "net_amount"],
+    "relationships": {
+      "date_key": "dim_date.date_key",
+      "customer_sk": "dim_customer.customer_sk",
+      "product_sk": "dim_product.product_sk"
+    },
+    "accepted_values": {
+      "status": ["COMPLETE", "CANCELLED", "RETURNED"]
+    }
+  }
+}

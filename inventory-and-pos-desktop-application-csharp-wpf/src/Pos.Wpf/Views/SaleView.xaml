@@ -1,0 +1,81 @@
+<UserControl x:Class="Pos.Wpf.Views.SaleView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid Margin="8">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="340" />
+        </Grid.ColumnDefinitions>
+
+        <DockPanel Margin="0,0,12,0">
+            <DockPanel DockPanel.Dock="Top" Margin="0,0,0,6">
+                <TextBlock Text="Scan / search" VerticalAlignment="Center" Margin="0,0,8,0" />
+                <Button DockPanel.Dock="Right" Content="Add" Command="{Binding ScanCommand}" Margin="8,0,0,0" />
+                <TextBox x:Name="ScanBox" FontSize="16" Text="{Binding Scanned, UpdateSourceTrigger=PropertyChanged}">
+                    <TextBox.InputBindings>
+                        <KeyBinding Key="Enter" Command="{Binding ScanCommand}" />
+                    </TextBox.InputBindings>
+                </TextBox>
+            </DockPanel>
+            <ListBox DockPanel.Dock="Top" ItemsSource="{Binding Matches}" MaxHeight="130" Margin="0,0,0,8"
+                     DisplayMemberPath="Name" x:Name="MatchList" MouseDoubleClick="MatchList_MouseDoubleClick" />
+
+            <Border DockPanel.Dock="Bottom" Background="#FFF0F4F0" Padding="10" Margin="0,8,0,0">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel>
+                        <TextBlock Text="{Binding Totals.Subtotal, StringFormat=Subtotal {0:N2}}" />
+                        <TextBlock Text="{Binding Totals.Discount, StringFormat=Discount {0:N2}}" />
+                        <TextBlock Text="{Binding Totals.Tax, StringFormat=GST {0:N2}}" />
+                        <TextBlock Text="{Binding Totals.RoundOff, StringFormat=Round off {0:N2}}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" HorizontalAlignment="Right">
+                        <TextBlock Text="{Binding Totals.Items, StringFormat={}{0} items}" HorizontalAlignment="Right" />
+                        <TextBlock Text="{Binding Totals.Total, StringFormat=Total {0:N2}}" FontSize="26" FontWeight="Bold" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+            <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,8,0,0">
+                <Button Content="+" Width="36" Command="{Binding PlusCommand}" />
+                <Button Content="-" Width="36" Command="{Binding MinusCommand}" />
+                <Button Content="Remove line" Command="{Binding RemoveCommand}" />
+                <Button Content="Clear basket" Command="{Binding ClearCommand}" />
+                <TextBlock Text="Basket discount %" VerticalAlignment="Center" Margin="16,0,8,0" />
+                <TextBox Width="60" Text="{Binding BasketDiscountPercent, UpdateSourceTrigger=PropertyChanged}" />
+            </StackPanel>
+            <DataGrid ItemsSource="{Binding Lines}" SelectedItem="{Binding SelectedLine}">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="Item" Binding="{Binding Product.Name}" Width="*" />
+                    <DataGridTextColumn Header="Qty" Binding="{Binding Quantity}" Width="45" />
+                    <DataGridTextColumn Header="Price" Binding="{Binding Product.Price, StringFormat=N2}" Width="70" />
+                    <DataGridTextColumn Header="Discount" Binding="{Binding Discount, StringFormat=N2}" Width="70" />
+                    <DataGridTextColumn Header="GST" Binding="{Binding Product.TaxRate, StringFormat=P0}" Width="45" />
+                    <DataGridTextColumn Header="Tax" Binding="{Binding Tax, StringFormat=N2}" Width="65" />
+                    <DataGridTextColumn Header="Amount" Binding="{Binding Total, StringFormat=N2}" Width="85" />
+                </DataGrid.Columns>
+            </DataGrid>
+        </DockPanel>
+
+        <DockPanel Grid.Column="1">
+            <StackPanel DockPanel.Dock="Top">
+                <TextBlock Text="Payment" Style="{StaticResource Heading}" />
+                <ComboBox ItemsSource="{Binding Methods}" SelectedItem="{Binding Method}" />
+                <TextBlock Style="{StaticResource FieldLabel}" Text="Tendered (blank = exact amount)" />
+                <TextBox Text="{Binding Tendered, UpdateSourceTrigger=PropertyChanged}" FontSize="16" />
+                <Button Content="Take payment" Command="{Binding PayCommand}" Margin="0,10,0,0" Padding="12,8" FontWeight="SemiBold" />
+                <Separator Margin="0,14" />
+                <TextBlock Text="Refund a receipt" Style="{StaticResource Heading}" />
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Content="Refund" Command="{Binding RefundCommand}" Margin="8,0,0,0" />
+                    <TextBox Text="{Binding ReturnReceiptNo, UpdateSourceTrigger=PropertyChanged}" />
+                </DockPanel>
+                <TextBlock Text="Last receipt" Style="{StaticResource Heading}" Margin="0,14,0,6" />
+            </StackPanel>
+            <TextBox Text="{Binding LastReceipt, Mode=OneWay}" IsReadOnly="True" FontFamily="Consolas" FontSize="12"
+                     VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" />
+        </DockPanel>
+    </Grid>
+</UserControl>

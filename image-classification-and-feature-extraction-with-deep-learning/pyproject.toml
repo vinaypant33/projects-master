@@ -1,0 +1,14 @@
+[project]
+name = "imgfeat"
+version = "0.1.0"
+description = "Image classification and feature extraction with a small CNN and transfer learning"
+requires-python = ">=3.9"
+dependencies = ["numpy", "scikit-learn", "torch"]
+
+[project.optional-dependencies]
+plots = ["matplotlib"]
+dev = ["pytest>=7"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

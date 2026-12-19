@@ -1,0 +1,26 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.10", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - run: pip install numpy pandas scikit-learn matplotlib pytest
+      - run: python -m pytest -q
+      - name: Simulate, estimate, backtest and price end to end
+        run: |
+          python -m elastic simulate --products 8 --stores 2 --days 400
+          python -m elastic elasticity --naive
+          python -m elastic backtest --folds 1
+          python -m elastic price

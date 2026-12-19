@@ -1,0 +1,27 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build-and-test:
+    # the WPF project needs Windows; the core library and tests would also run on Linux
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet build EmployeePayroll.sln -c Release
+      - run: dotnet test EmployeePayroll.sln -c Release --no-build
+      - name: Smoke test the console runner
+        shell: bash
+        run: |
+          payroll() { dotnet run --project src/Payroll.Cli -c Release --no-build -- "$@"; }
+          payroll seed --data out/payroll.json --from 2025-06 --to 2025-08
+          payroll run --data out/payroll.json --period 2025-07
+          payroll export --data out/payroll.json --period 2025-07 --format xlsx --out out
+          payroll export --data out/payroll.json --period 2025-07 --format pdf --out out
+          test -s out/payroll-2025-07.xlsx && test -s out/payslips-2025-07.pdf

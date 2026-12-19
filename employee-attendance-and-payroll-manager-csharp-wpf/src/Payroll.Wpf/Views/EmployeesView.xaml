@@ -1,0 +1,85 @@
+<UserControl x:Class="Payroll.Wpf.Views.EmployeesView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid Margin="8">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="300" />
+        </Grid.ColumnDefinitions>
+
+        <DockPanel Grid.Column="0" Margin="0,0,12,0">
+            <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,8">
+                <TextBlock Text="Search" VerticalAlignment="Center" Margin="0,0,8,0" />
+                <TextBox Width="240" Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}" />
+                <TextBlock Margin="16,0,0,0" VerticalAlignment="Center"
+                           Text="{Binding Count, StringFormat={}{0} employees}" />
+            </StackPanel>
+            <DataGrid ItemsSource="{Binding Employees}" SelectedItem="{Binding Selected}">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="Id" Binding="{Binding Id}" Width="70" />
+                    <DataGridTextColumn Header="Name" Binding="{Binding Name}" Width="*" />
+                    <DataGridTextColumn Header="Department" Binding="{Binding Department}" Width="110" />
+                    <DataGridTextColumn Header="Designation" Binding="{Binding Designation}" Width="150" />
+                    <DataGridTextColumn Header="Pay type" Binding="{Binding PayType}" Width="80" />
+                    <DataGridTextColumn Header="Basic" Binding="{Binding MonthlyBasic, StringFormat=N0}" Width="80" />
+                    <DataGridTextColumn Header="Hourly" Binding="{Binding HourlyRate, StringFormat=N0}" Width="70" />
+                    <DataGridTextColumn Header="Joined" Binding="{Binding JoinDate, StringFormat=dd MMM yyyy}" Width="90" />
+                </DataGrid.Columns>
+            </DataGrid>
+        </DockPanel>
+
+        <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto">
+            <StackPanel>
+                <TextBlock Text="Employee" FontSize="16" FontWeight="SemiBold" />
+                <TextBlock Style="{StaticResource FieldLabel}" Text="Employee id" />
+                <TextBox Text="{Binding Id, UpdateSourceTrigger=PropertyChanged}" />
+                <TextBlock Style="{StaticResource FieldLabel}" Text="Name" />
+                <TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" />
+                <TextBlock Style="{StaticResource FieldLabel}" Text="Department" />
+                <TextBox Text="{Binding Department}" />
+                <TextBlock Style="{StaticResource FieldLabel}" Text="Designation" />
+                <TextBox Text="{Binding Designation}" />
+                <TextBlock Style="{StaticResource FieldLabel}" Text="Pay type" />
+                <ComboBox ItemsSource="{Binding PayTypes}" SelectedItem="{Binding PayType}" />
+                <StackPanel>
+                    <StackPanel.Style>
+                        <Style TargetType="StackPanel">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsMonthly}" Value="False">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </StackPanel.Style>
+                    <TextBlock Style="{StaticResource FieldLabel}" Text="Monthly basic" />
+                    <TextBox Text="{Binding MonthlyBasic}" />
+                    <TextBlock Style="{StaticResource FieldLabel}" Text="HRA (fraction of basic)" />
+                    <TextBox Text="{Binding HraRate}" />
+                    <TextBlock Style="{StaticResource FieldLabel}" Text="Fixed allowance" />
+                    <TextBox Text="{Binding FixedAllowance}" />
+                </StackPanel>
+                <StackPanel>
+                    <StackPanel.Style>
+                        <Style TargetType="StackPanel">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsMonthly}" Value="True">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </StackPanel.Style>
+                    <TextBlock Style="{StaticResource FieldLabel}" Text="Hourly rate" />
+                    <TextBox Text="{Binding HourlyRate}" />
+                </StackPanel>
+                <TextBlock Style="{StaticResource FieldLabel}" Text="Joining date" />
+                <DatePicker SelectedDate="{Binding JoinDate}" />
+                <CheckBox Content="Active" IsChecked="{Binding IsActive}" Margin="0,10,0,0" />
+                <StackPanel Orientation="Horizontal" Margin="0,16,0,0">
+                    <Button Content="New" Command="{Binding NewCommand}" />
+                    <Button Content="Save" Command="{Binding SaveCommand}" />
+                    <Button Content="Delete" Command="{Binding DeleteCommand}" />
+                </StackPanel>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Field Service</string>
+    <string name="tracking_channel">Shift tracking</string>
+    <string name="tracking_notification">Recording your route while on shift</string>
+</resources>

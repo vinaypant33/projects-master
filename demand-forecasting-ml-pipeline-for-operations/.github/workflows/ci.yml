@@ -1,0 +1,25 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.10", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - run: pip install numpy pandas scikit-learn xgboost pytest
+      - run: python -m pytest -q
+      - name: Smoke-run the pipeline on a small synthetic history
+        run: |
+          python -m dfp generate --out history.csv --skus 3 --days 300
+          python -m dfp run --history history.csv --models moving_average ridge xgboost --horizon 14 --folds 2 --out runs
+          python -m dfp predict "$(ls -d runs/*/ | tail -1)" --history history.csv --horizon 7 --out forecast.csv

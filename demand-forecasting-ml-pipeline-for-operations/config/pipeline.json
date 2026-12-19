@@ -1,0 +1,13 @@
+{
+  "data": {"source": "synthetic", "n_skus": 8, "days": 730, "start": "2023-01-01", "seed": 42},
+  "horizon": 28,
+  "folds": 3,
+  "models": ["seasonal_naive", "moving_average", "ridge", "random_forest", "xgboost"],
+  "params": {
+    "ridge": {"alpha": 3.0},
+    "random_forest": {"n_estimators": 120, "max_depth": 14},
+    "xgboost": {"n_estimators": 400, "max_depth": 6, "learning_rate": 0.05}
+  },
+  "interval": [0.1, 0.9],
+  "output_dir": "runs"
+}

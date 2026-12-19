@@ -1,0 +1,53 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.10", "3.12"]
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - run: pip install "django>=5.0,<6"
+      - run: python manage.py check --deploy --fail-level ERROR
+        env:
+          OPSDASH_DEBUG: "0"
+          OPSDASH_SECRET_KEY: ci-only-secret-key-with-enough-length-to-pass-checks-0123456789
+      - run: python manage.py makemigrations --check --dry-run
+      - run: python manage.py test
+      - name: Seed demo data and build KPI snapshots
+        run: |
+          python manage.py migrate
+          python manage.py seed_demo --days 30
+
+  frontend-lib:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test frontend/tests/*.test.mjs
+
+  frontend-build:
+    # never built on the development machine (no npm there); first build happens here
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install && npm run build
+        working-directory: frontend

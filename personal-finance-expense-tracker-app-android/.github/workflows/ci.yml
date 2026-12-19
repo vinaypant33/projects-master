@@ -1,0 +1,35 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  core:
+    # the business rules: built and tested locally too
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - run: ./gradlew -p core test
+      - name: Run the synthetic year report
+        run: ./gradlew -p core run -q
+
+  app:
+    # The Android app was never built locally (its dependencies were not
+    # available offline). This job is a first attempt and is allowed to fail
+    # until someone has fixed whatever it turns up.
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: android-actions/setup-android@v3
+      - run: ./gradlew :app:assembleDebug
